@@ -8,7 +8,7 @@ import { update } from './update'
 import { initDb } from './db'
 import db from './db'
 import { setupAuthHandlers } from './auth'
-import { fetchUserTracks } from './spotify_service'
+import { fetchUserTracks, searchSpotify } from './spotify_service'
 
 const require = createRequire(import.meta.url)
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -116,7 +116,36 @@ app.on('activate', () => {
 })
 
 ipcMain.handle('get-tracks', () => {
-  return db.prepare('SELECT * FROM tracks ORDER BY added_at DESC').all();
+  return db.prepare(`
+    SELECT t.*, r.rating, r.comment, r.created_at as review_date 
+    FROM tracks t 
+    JOIN reviews r ON t.id = r.track_id 
+    ORDER BY r.created_at DESC
+  `).all();
+});
+
+ipcMain.handle('get-unrated-tracks', () => {
+  return db.prepare('SELECT * FROM tracks WHERE id NOT IN (SELECT track_id FROM reviews) ORDER BY added_at DESC').all();
+});
+
+ipcMain.handle('get-artist', (_, artistName: string) => {
+  return db.prepare(`
+    SELECT t.*, r.rating, r.comment 
+    FROM tracks t 
+    LEFT JOIN reviews r ON t.id = r.track_id 
+    WHERE t.artist = ? 
+    ORDER BY r.rating DESC
+  `).all(artistName);
+});
+
+ipcMain.handle('get-album', (_, albumName: string) => {
+  return db.prepare(`
+    SELECT t.*, r.rating, r.comment 
+    FROM tracks t 
+    LEFT JOIN reviews r ON t.id = r.track_id 
+    WHERE t.album = ? 
+    ORDER BY r.rating DESC
+  `).all(albumName);
 });
 
 ipcMain.handle('add-review', (_, { trackId, rating, comment }) => {
@@ -126,6 +155,14 @@ ipcMain.handle('add-review', (_, { trackId, rating, comment }) => {
 
 ipcMain.handle('sync-library', async () => {
   return await fetchUserTracks();
+});
+
+ipcMain.handle('search-spotify', async (_, query: string) => {
+  return await searchSpotify(query);
+});
+
+ipcMain.handle('open-external', (_, url: string) => {
+  shell.openExternal(url);
 });
 
 // New window example arg: new windows url

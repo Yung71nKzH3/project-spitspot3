@@ -16,12 +16,12 @@
 
 ### 3. "Explore" Tab
 - **Action**: Needs a dedicated search bar hitting `https://api.spotify.com/v1/search`.
-- **Audio Previews**: Use standard `<audio>` tags pointing to `preview_url`. If `null`, render an "Open in Spotify" button.
+- **Audio Previews**: Scrap internal audio. Provide a direct "Open in Spotify" deep-link using the track's URI.
 
 ### 4. "ScRoll" Menu (The Backlog)
-- **Concept**: A fun, engaging way to clear the queue of unrated songs.
+- **Concept**: A filterable, ultra-dense data table to quickly browse and clear the queue of unrated songs.
 - **Query**: `SELECT * FROM tracks WHERE id NOT IN (SELECT track_id FROM reviews)`.
-- **UI Idea**: A smooth vertical snapping scroll (like Shorts/TikTok) highlighting the album art, playing the 30-second preview automatically, and providing quick 1-5 star buttons.
+- **UI Idea**: A massive spreadsheet-like aesthetic with clickable sorting headers (e.g., sort by Play Count, BPM, Year) and inline rating controls so the user can literally scroll through everything they've ever listened to.
 
 ### 5. Detail Pages (Artists, Albums, Songs)
 - **Action**: Currently UI is single-page. We need to introduce a proper router (e.g., `react-router-dom` or a robust custom state router) to handle deep links.

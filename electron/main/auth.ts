@@ -52,6 +52,10 @@ export function setupAuthHandlers(mainWindow: BrowserWindow) {
 
     shell.openExternal(authUrl.toString());
   });
+
+  ipcMain.handle('spotify-check-auth', async () => {
+    return await verifyOrRefreshToken();
+  });
 }
 
 async function exchangeCodeForToken(code: string) {
@@ -66,16 +70,59 @@ async function exchangeCodeForToken(code: string) {
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
     });
 
-    const { access_token, refresh_token, expires_in } = response.data;
-    
-    // Store tokens in DB
-    db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run('spotify_access_token', access_token);
-    db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run('spotify_refresh_token', refresh_token);
-    db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run('spotify_token_expiry', (Date.now() + expires_in * 1000).toString());
-
+    saveTokens(response.data);
     return true;
   } catch (error: any) {
     console.error('Spotify Auth Error:', error.response?.data || error.message);
     return false;
   }
+}
+
+async function verifyOrRefreshToken() {
+  const getSetting = (key: string) => db.prepare('SELECT value FROM settings WHERE key = ?').get(key) as { value: string } | undefined;
+  
+  const accessToken = getSetting('spotify_access_token')?.value;
+  const refreshToken = getSetting('spotify_refresh_token')?.value;
+  const expiry = getSetting('spotify_token_expiry')?.value;
+
+  if (!accessToken || !expiry) {
+    return false;
+  }
+
+  // Check if token is still valid (give 5 minutes buffer)
+  if (parseInt(expiry, 10) > Date.now() + 5 * 60 * 1000) {
+    return true; // Still valid
+  }
+
+  if (!refreshToken) {
+    return false;
+  }
+
+  // Need to refresh
+  try {
+    const response = await axios.post('https://accounts.spotify.com/api/token', new URLSearchParams({
+      client_id: SPOTIFY_CLIENT_ID,
+      grant_type: 'refresh_token',
+      refresh_token: refreshToken,
+    }), {
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+    });
+
+    saveTokens({
+      access_token: response.data.access_token,
+      refresh_token: response.data.refresh_token || refreshToken, // Spotify doesn't always return a new refresh token
+      expires_in: response.data.expires_in
+    });
+    
+    return true;
+  } catch (error: any) {
+    console.error('Spotify Refresh Token Error:', error.response?.data || error.message);
+    return false;
+  }
+}
+
+function saveTokens(data: { access_token: string, refresh_token: string, expires_in: number }) {
+  db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run('spotify_access_token', data.access_token);
+  db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run('spotify_refresh_token', data.refresh_token);
+  db.prepare('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)').run('spotify_token_expiry', (Date.now() + data.expires_in * 1000).toString());
 }
