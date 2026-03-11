@@ -1,0 +1,113 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-base: #000000;
+  --bg-surface: #121212;
+  --bg-elevated: #282828;
+  --bg-highlight: #3e3e3e;
+  
+  --text-base: #ffffff;
+  --text-subdued: #a7a7a7;
+  
+  --accent-primary: #1DB954; /* Spotify Green */
+  --accent-secondary: #7d44f1; /* Electric Violet */
+  
+  --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-base);
+  color: var(--text-base);
+  overflow: hidden; /* Desktop app feel */
+}
+
+#root {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.btn-primary {
+  background-color: var(--accent-primary);
+  color: #000;
+  font-weight: 700;
+  padding: 12px 32px;
+  border-radius: 500px;
+  border: none;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.btn-primary:hover {
+  transform: scale(1.05);
+  background-color: #1ed760;
+}
+
+.btn-secondary {
+  background-color: transparent;
+  color: var(--text-base);
+  font-weight: 700;
+  padding: 12px 32px;
+  border-radius: 500px;
+  border: 1px solid var(--text-subdued);
+  cursor: pointer;
+  transition: var(--transition-smooth);
+}
+
+.btn-secondary:hover {
+  border-color: var(--text-base);
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.sidebar {
+  width: 240px;
+  background-color: var(--bg-surface);
+  height: 100%;
+  padding: 24px;
+}
+
+.main-content {
+  flex: 1;
+  background: linear-gradient(to bottom, #222, var(--bg-base));
+  overflow-y: auto;
+  padding: 32px;
+}
+
+h1, h2, h3 {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--bg-highlight);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-subdued);
+}
