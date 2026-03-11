@@ -1,0 +1,37 @@
+# SpitSpot Pro Development Notes & Strategy
+
+## Core Principles
+- **Aesthetic First**: Never compromise on the "Pro Studio," dark mode, highly polished interface.
+- **Local Source of Truth**: SQLite drives everything. The faster we get data into SQLite, the faster the UI feels.
+
+## Feature Breakdown & Considerations
+
+### 1. "Remember Me" (Auth Persistence)
+- **Current State**: Requires clicking "Login" every time.
+- **Action**: Check `spotify_access_token` and `spotify_token_expiry` in the `settings` table upon app boot. If valid, skip login. If expired, use `spotify_refresh_token` to get a new one automatically before rendering the UI.
+
+### 2. The Journal (Reviewed Items Only) & Advanced Data Filtering
+- **Action**: The dashboard should be a `SELECT * FROM tracks JOIN reviews ON tracks.id = reviews.track_id` type query.
+- **Filter Requisites**: We need to fetch more metadata from Spotify to make filtering powerful. Currently we only have basic track info. We need to fetch audio features (bpm, danceability) and album genres to populate the local database for rich filtering.
+
+### 3. "Explore" Tab
+- **Action**: Needs a dedicated search bar hitting `https://api.spotify.com/v1/search`.
+- **Audio Previews**: Use standard `<audio>` tags pointing to `preview_url`. If `null`, render an "Open in Spotify" button.
+
+### 4. "ScRoll" Menu (The Backlog)
+- **Concept**: A fun, engaging way to clear the queue of unrated songs.
+- **Query**: `SELECT * FROM tracks WHERE id NOT IN (SELECT track_id FROM reviews)`.
+- **UI Idea**: A smooth vertical snapping scroll (like Shorts/TikTok) highlighting the album art, playing the 30-second preview automatically, and providing quick 1-5 star buttons.
+
+### 5. Detail Pages (Artists, Albums, Songs)
+- **Action**: Currently UI is single-page. We need to introduce a proper router (e.g., `react-router-dom` or a robust custom state router) to handle deep links.
+- **Data Model**: Need `artist_reviews` and `album_reviews` tables to store the explicit manual ratings given to the overall entity, separating it from the calculated average of its tracks.
+
+### 6. Scratch-like Node Editor (Power Builder)
+- **Challenge**: Highly complex frontend requirement.
+- **Solution**: Use `reactflow`. It handles the canvas, panning, zooming, and node/edge connections out of the box.
+- **Data Architecture**:
+  - Node A: "DataSourceNode" (Drop-down: "My Top Tracks", "Saved Library")
+  - Node B: "OperatorNode" (Drop-down: "Filter By Genre", "Limit To X")
+  - Edge connects Node A -> Node B.
+  - A utility function traverses the graph from end to start to compile a raw SQL string, which is then fed into our existing `ipcMain.handle('run-query')` ecosystem.

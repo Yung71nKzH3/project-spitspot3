@@ -1,0 +1,35 @@
+Otherwise i just ran the app and I do like the feel and look of thigns however I feel its impractical when it comes to overall use.
+
+First how can I get it to remember me upon logging in?
+
+Next when it comes to the journal I like this idea! however lets keep this for things the user has already reviewed! We should 100% implement a database sort of thing local on the users machine! as this will allow for filtering which is something i would love!
+
+i want full control filtering in this Journal/dashboard!
+Every possible point of data that can be considered should be a point of consideration in this filter in the journal area.
+
+NEXT the Explore currently isn't working. also so is nothing at the moment its completely entirely visuals and no workings.
+
+for the explore menu I want this simple and just the user able to search up wahtever artist or song they wish here!
+if it would be possible I'd love if we could allow that when the user is attempting to rate a song where we will have/create a rating page indiviual for any and every song there they should be able to also hear the song? where we could provide either a button sending them directly to the spotify app for that song? or a little sneak peak of that song even in our electron app!
+
+Next I want a knew menu which takes inspiration from that of the current digital age with scrolling. I want the user to be able to scroll through all their listened yet unrated songs!!
+
+to help them review all their songs easier! simply they are able to go through every song they've ever listned to! BUT THIS MUST ONLY INCLUDE the songs that haven't been rated yet so this should be come another menu we could call this "ScRoll"
+
+I want dedicated pages for Artists and Songs and Albums so they're able to rate overall artists or overall albums or simply song by song!
+
+if a user reviews every song in an album it should provide a calculated score but the ability to also review should be separate and its own value
+this same approach should also be taken for artists upon ALL songs being reviewed.
+
+finally when it comes to the current builder I would like the option of SQL to be possible BUT I would LOVE if we could make the interaction with this A LOT LIKE Scratch!?
+
+So it will look like a playlist where you can customize the name album cover etc. but then for the songs it should take inspiration from scratch where you can pull over these nodes
+
+a node could be like x top songs from x where you can personal type in for the x's and have all sorts of things like this!
+
+could be my top x songs my top x albums my top x songs from my top x artists!
+
+This is a lot to cover so lets abstraction here and take it step by step!
+
+
+
